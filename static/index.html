@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP 验证工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e4e4e7;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #16c79a;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #a1a1aa;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            color: #16c79a;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #d4d4d8;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(39, 39, 58, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            color: #e4e4e7;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #16c79a;
+            box-shadow: 0 0 0 3px rgba(22, 199, 154, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #16c79a 0%, #13a884 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(22, 199, 154, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(63, 63, 70, 0.8);
+            color: #e4e4e7;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(82, 82, 91, 0.9);
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .status.success {
+            display: block;
+            background: rgba(22, 199, 154, 0.15);
+            border: 1px solid #16c79a;
+            color: #16c79a;
+        }
+
+        .status.error {
+            display: block;
+            background: rgba(248, 113, 113, 0.15);
+            border: 1px solid #f87171;
+            color: #f87171;
+        }
+
+        .status.loading {
+            display: block;
+            background: rgba(251, 191, 36, 0.15);
+            border: 1px solid #fbbf24;
+            color: #fbbf24;
+        }
+
+        .tools-list {
+            display: grid;
+            gap: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .tool-card {
+            background: rgba(39, 39, 58, 0.9);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tool-card:hover {
+            border-color: #16c79a;
+            background: rgba(39, 39, 58, 1);
+        }
+
+        .tool-card.selected {
+            border-color: #16c79a;
+            background: rgba(22, 199, 154, 0.1);
+        }
+
+        .tool-name {
+            color: #16c79a;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .tool-description {
+            color: #a1a1aa;
+            font-size: 0.9rem;
+        }
+
+        .params-section {
+            margin-top: 20px;
+        }
+
+        .params-section h3 {
+            color: #d4d4d8;
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+        }
+
+        .param-input {
+            margin-bottom: 16px;
+        }
+
+        .json-editor {
+            font-family: 'Courier New', monospace;
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .response-section {
+            margin-top: 20px;
+        }
+
+        .response-section h3 {
+            color: #d4d4d8;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .response-box {
+            background: rgba(24, 24, 37, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .response-box pre {
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #a5f3fc;
+            font-size: 0.9rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #71717a;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(39, 39, 58, 0.5);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(113, 113, 122, 0.6);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(113, 113, 122, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 MCP 验证工具</h1>
+            <p>测试 MCP 服务器连接、获取工具列表、调用工具</p>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h2>📡 连接 MCP 服务器</h2>
+                
+                <div class="form-group">
+                    <label for="serverName">服务器名称</label>
+                    <input type="text" id="serverName" placeholder="例如: 12306-mcp" value="12306-mcp">
+                </div>
+                
+                <div class="form-group">
+                    <label for="serverUrl">服务器 URL</label>
+                    <input type="text" id="serverUrl" placeholder="例如: https://mcp.api-inference.modelscope.net/xxx/mcp" value="https://mcp.api-inference.modelscope.net/a551307381bd4b/mcp">
+                </div>
+                
+                <button class="btn btn-primary" id="connectBtn" onclick="connectServer()">连接并获取工具</button>
+                
+                <div class="status" id="connectStatus"></div>
+            </div>
+
+            <div class="card">
+                <h2>🛠️ 工具列表</h2>
+                
+                <div id="toolsList">
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                        </svg>
+                        <p>先连接 MCP 服务器以获取工具列表</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card hidden" id="toolDetailCard">
+            <h2>⚙️ 工具详情与调用</h2>
+            
+            <div id="selectedToolInfo" style="margin-bottom: 20px;"></div>
+            
+            <div class="params-section">
+                <h3>参数配置 (JSON)</h3>
+                <div class="form-group">
+                    <textarea id="paramsInput" class="json-editor" placeholder='{"param1": "value1", "param2": 123}'>{}</textarea>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" id="callBtn" onclick="callTool()">调用工具</button>
+                <button class="btn btn-secondary" onclick="resetParams()">重置参数</button>
+            </div>
+            
+            <div class="status" id="callStatus"></div>
+            
+            <div class="response-section hidden" id="responseSection">
+                <h3>📤 响应结果</h3>
+                <div class="response-box">
+                    <pre id="responseOutput"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTools = [];
+        let selectedTool = null;
+        let currentServerInfo = { name: '', url: '' };
+
+        function showStatus(elementId, message, type) {
+            const statusEl = document.getElementById(elementId);
+            statusEl.textContent = message;
+            statusEl.className = 'status ' + type;
+        }
+
+        function hideStatus(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+        }
+
+        async function connectServer() {
+            const name = document.getElementById('serverName').value.trim();
+            const url = document.getElementById('serverUrl').value.trim();
+
+            if (!name || !url) {
+                showStatus('connectStatus', '请填写服务器名称和 URL', 'error');
+                return;
+            }
+
+            currentServerInfo = { name, url };
+            showStatus('connectStatus', '正在连接...', 'loading');
+            document.getElementById('connectBtn').disabled = true;
+
+            try {
+                const response = await fetch('/api/connect', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, url })
+                });
+
+                if (!response.ok) {
+                    const error = await response.text();
+                    throw new Error(error || '连接失败');
+                }
+
+                const data = await response.json();
+                currentTools = data.tools || [];
+                
+                showStatus('connectStatus', `连接成功！找到 ${currentTools.length} 个工具`, 'success');
+                renderToolsList();
+            } catch (error) {
+                showStatus('connectStatus', '连接失败: ' + error.message, 'error');
+                document.getElementById('toolsList').innerHTML = `
+                    <div class="empty-state">
+                        <p>连接失败，请检查服务器地址</p>
+                    </div>
+                `;
+            } finally {
+                document.getElementById('connectBtn').disabled = false;
+            }
+        }
+
+        function renderToolsList() {
+            const container = document.getElementById('toolsList');
+            
+            if (currentTools.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>未找到可用工具</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '<div class="tools-list">' + 
+                currentTools.map((tool, index) => `
+                    <div class="tool-card" data-index="${index}" onclick="selectTool(${index})">
+                        <div class="tool-name">${escapeHtml(tool.name)}</div>
+                        <div class="tool-description">${escapeHtml(tool.description || '暂无描述')}</div>
+                    </div>
+                `).join('') +
+            '</div>';
+        }
+
+        function selectTool(index) {
+            selectedTool = currentTools[index];
+            
+            document.querySelectorAll('.tool-card').forEach((card, i) => {
+                if (i === index) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+
+            document.getElementById('toolDetailCard').classList.remove('hidden');
+            
+            let schemaInfo = '';
+            if (selectedTool.inputSchema && selectedTool.inputSchema.properties) {
+                const props = selectedTool.inputSchema.properties;
+                const required = selectedTool.inputSchema.required || [];
+                schemaInfo = '<div style="margin-top: 12px; padding: 12px; background: rgba(39, 39, 58, 0.9); border-radius: 8px;"><strong style="color: #d4d4d8;">参数说明：</strong><ul style="margin-top: 8px; color: #a1a1aa; padding-left: 20px;">';
+                Object.keys(props).forEach(key => {
+                    const prop = props[key];
+                    const isRequired = required.includes(key) ? ' <span style="color: #f87171;">(必填)</span>' : '';
+                    schemaInfo += `<li><code style="color: #16c79a;">${key}</code> (${prop.type || 'any'}): ${prop.description || '暂无说明'}${isRequired}</li>`;
+                });
+                schemaInfo += '</ul></div>';
+            }
+            
+            document.getElementById('selectedToolInfo').innerHTML = `
+                <h3 style="color: #16c79a; margin-bottom: 8px;">${escapeHtml(selectedTool.name)}</h3>
+                <p style="color: #a1a1aa;">${escapeHtml(selectedTool.description || '暂无描述')}</p>
+                ${schemaInfo}
+            `;
+
+            if (selectedTool.inputSchema && selectedTool.inputSchema.properties) {
+                const defaultParams = {};
+                const props = selectedTool.inputSchema.properties;
+                Object.keys(props).forEach(key => {
+                    const prop = props[key];
+                    if (prop.default !== undefined) {
+                        defaultParams[key] = prop.default;
+                    } else if (prop.type === 'string') {
+                        defaultParams[key] = '';
+                    } else if (prop.type === 'number' || prop.type === 'integer') {
+                        defaultParams[key] = 0;
+                    } else if (prop.type === 'boolean') {
+                        defaultParams[key] = false;
+                    } else if (prop.type === 'array') {
+                        defaultParams[key] = [];
+                    } else if (prop.type === 'object') {
+                        defaultParams[key] = {};
+                    }
+                });
+                document.getElementById('paramsInput').value = JSON.stringify(defaultParams, null, 2);
+            } else {
+                document.getElementById('paramsInput').value = '{}';
+            }
+
+            document.getElementById('responseSection').classList.add('hidden');
+            hideStatus('callStatus');
+        }
+
+        function resetParams() {
+            if (selectedTool && selectedTool.inputSchema && selectedTool.inputSchema.properties) {
+                const defaultParams = {};
+                Object.keys(selectedTool.inputSchema.properties).forEach(key => {
+                    defaultParams[key] = selectedTool.inputSchema.properties[key].default || '';
+                });
+                document.getElementById('paramsInput').value = JSON.stringify(defaultParams, null, 2);
+            } else {
+                document.getElementById('paramsInput').value = '{}';
+            }
+        }
+
+        async function callTool() {
+            if (!selectedTool) {
+                showStatus('callStatus', '请先选择一个工具', 'error');
+                return;
+            }
+
+            let params;
+            try {
+                params = JSON.parse(document.getElementById('paramsInput').value);
+            } catch (e) {
+                showStatus('callStatus', 'JSON 格式错误: ' + e.message, 'error');
+                return;
+            }
+
+            showStatus('callStatus', '正在调用工具...', 'loading');
+            document.getElementById('callBtn').disabled = true;
+
+            try {
+                const response = await fetch('/api/tools/call', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        server_name: currentServerInfo.name,
+                        server_url: currentServerInfo.url,
+                        tool_name: selectedTool.name,
+                        arguments: params
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.text();
+                    throw new Error(error || '调用失败');
+                }
+
+                const data = await response.json();
+                showStatus('callStatus', '调用成功！', 'success');
+                document.getElementById('responseOutput').textContent = JSON.stringify(data, null, 2);
+                document.getElementById('responseSection').classList.remove('hidden');
+            } catch (error) {
+                showStatus('callStatus', '调用失败: ' + error.message, 'error');
+            } finally {
+                document.getElementById('callBtn').disabled = false;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
